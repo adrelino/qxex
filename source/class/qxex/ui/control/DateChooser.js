@@ -144,6 +144,7 @@ qx.Class.define("qxex.ui.control.DateChooser", {
       for (var i = 0; i < keys.length; i++) {
         var key = keys[i];
         var icon = key && id != "region" ? "qxex/region-flags/pngWx12px/" + args.concat([key]).join("-") + ".png" : null;
+        if (icon && !qx.util.ResourceManager.getInstance().has(icon)) icon = null; // not every state has a flag
         var item = new qx.ui.form.ListItem(obj[key] || "", icon, key).set({rich: true});
         item.setUserData("label", obj[key]);
         control.add(item);
