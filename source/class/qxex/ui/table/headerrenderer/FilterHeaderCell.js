@@ -136,8 +136,11 @@ qx.Class.define("qxex.ui.table.headerrenderer.FilterHeaderCell", {
             return checkbox.getValue();
           };
 
-          control.addListener("click", () => {
-            checkbox.execute();
+          // a click beside the checkbox toggles it as well, a click on it is already handled by the checkbox itself (else it toggles twice)
+          control.addListener("click", e => {
+            if (e.getTarget() == control) {
+              checkbox.execute();
+            }
           });
 
           checkbox.addListener("changeValue", event => {
