@@ -39,6 +39,20 @@ qx.Class.define("qxex.ui.form.DateField", {
           control.setFocusable(false);
           control.setKeepActive(true);
           control.addState("inner");
+          // Clear on pointerdown, not only on "execute" (which qooxdoo
+          // fires from the button's "tap" handler): when the calendar
+          // popup is open, clicking this button first closes the popup
+          // (auto-hide / blur), and in a table cell editor that can tear
+          // the editor down before "tap"/"execute" is ever delivered,
+          // so the click appeared to do nothing (issue #4).
+          // Clearing twice is harmless: the second setValue(null) does
+          // not change the textfield, so no duplicate changeValue fires.
+          control.addListener("pointerdown", e => {
+            if (!e.isLeftPressed()) return;
+            e.stopPropagation();
+            this.setValue(null);
+            this.close();
+          });
           control.addListener("execute", e => {
             this.setValue(null);
           });
@@ -115,6 +129,15 @@ qx.Class.define("qxex.ui.form.DateField", {
     getValue() {
       // get the value of the textfield
       var textfieldValue = this.getChildControl("textfield").getValue();
+
+      // An empty field is a valid "no date" value (as in the upstream
+      // qx.ui.form.DateField), not a parse error. Without this, clearing
+      // the field via the delete button marked it invalid, so e.g. a
+      // table cell editor could reject the cleared value (issue #4).
+      if (textfieldValue == null || textfieldValue.length == 0) {
+        this.setValid(true);
+        return null;
+      }
 
       // return the parsed date
       try {
