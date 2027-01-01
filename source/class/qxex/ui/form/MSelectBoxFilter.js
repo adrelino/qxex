@@ -26,7 +26,8 @@ qx.Mixin.define("qxex.ui.form.MSelectBoxFilter", {
     searchFilter: {
       check: "Function",
       init(item, filterTextLower) {
-        return item.getLabel().toLowerCase().indexOf(filterTextLower) > -1;
+        const label = item.getRich?.() ? qx.bom.String.toText(item.getLabel()) : item.getLabel(); // text only, not the html tags of a rich label
+        return label.toLowerCase().indexOf(filterTextLower) > -1;
       }
     }
   },
